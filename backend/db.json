@@ -1,0 +1,50 @@
+{
+  "users": [
+    {
+      "id": "e2ce2e3d-aee8-4d65-8385-8cd0fd77206f",
+      "cpf": "00000000000",
+      "name": "Administrator",
+      "role": "admin",
+      "createdAt": "2025-10-30T12:58:33.462Z"
+    },
+    {
+      "id": "b4138b32-649b-4cb9-b309-e256164a2e71",
+      "cpf": "11111111111",
+      "name": "Funcionario Demo",
+      "role": "employee",
+      "createdAt": "2025-10-30T12:58:33.463Z"
+    },
+    {
+      "id": "1a84ff88-b804-42a4-8d7c-2974b935d83e",
+      "cpf": "22222222222",
+      "name": "Visitante Demo",
+      "role": "visitor",
+      "createdAt": "2025-10-30T12:58:33.463Z"
+    },
+    {
+      "id": "5b4d2f6a-a34c-44c7-a789-50e9d2cc20f3",
+      "cpf": "12345678900",
+      "name": "Bagugadinho",
+      "role": "visitor",
+      "createdAt": "2025-10-30T12:59:25.691Z"
+    }
+  ],
+  "items": [],
+  "tickets": [
+    {
+      "id": "TCK-20251030-2079",
+      "cpf": "12345678900",
+      "name": "Bagugadinho",
+      "email": "12345678900@no-reply.local",
+      "title": "Eu Perdi um telefone",
+      "description": "Meu celular era azul, um a30 com foto de anime na capa.",
+      "photos": [
+        "/uploads/tickets/ticket-1761829228185-9ajtqg.webp"
+      ],
+      "status": "Aberto",
+      "response": null,
+      "createdAt": "2025-10-30T13:00:28.187Z"
+    }
+  ],
+  "records": []
+}

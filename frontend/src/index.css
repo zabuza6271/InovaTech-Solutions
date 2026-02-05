@@ -1,0 +1,9 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { --bg: #f8fafc; --card: #ffffff; --text: #0f172a; --muted: #64748b; }
+[data-theme='dark'] { --bg: #0b1220; --card: #081226; --text: #e6eef8; --muted: #94a3b8; }
+
+html, body, #root { height: 100%; background: var(--bg); color: var(--text); }
+.card { background: var(--card); }

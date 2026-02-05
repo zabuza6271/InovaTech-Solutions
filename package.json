@@ -1,0 +1,12 @@
+{
+  "name": "inovatech-achados",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start:all": "concurrently \"npm:start --prefix backend\" \"npm:dev --prefix frontend\"",
+    "test": "echo \"no tests\""
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.0"
+  }
+}

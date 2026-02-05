@@ -1,0 +1,1073 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>InovaTech — Sistema de Achados e Perdidos (Standalone)</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+  /* --- ESTILOS DO PROTÓTIPO (TEMA ESCURO + BRANCO UNIFICADO) --- */
+  :root{
+    /* Backgrounds */
+    --bg: #020602; 
+    
+    /* Textos (Verde -> Branco/Cinza) */
+    --text: #fafafa;
+    --muted: #9ca3af;
+
+    /* Acentos (Verde -> Branco) */
+    --accent: #fafafa;
+    --shadow-focus: rgba(255, 255, 255, 0.3);
+    
+    /* Cores de Status (Mantidas) */
+    --accent-green: #10b981; 
+    --accent-green-bg: rgba(16,185,129,0.06);
+    --status-amarelo: #eab308;
+    --status-amarelo-bg: rgba(234, 179, 8, 0.1);
+    --status-vermelho: #ef4444;
+    --status-vermelho-bg: rgba(239, 68, 68, 0.1);
+    
+    /* Sombras */
+    --shadow-light: rgba(0,0,0,0.2);
+  }
+  
+  html,body{
+    height:100%; 
+    margin:0; 
+    font-family:'Roboto',system-ui,Arial; 
+    background: var(--bg); /* Fundo escuro base */
+    color:var(--text);
+  }
+  
+  /* Reset do seu CSS */
+  *{
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+  }
+  
+  /* Fundo de imagem global */
+  body{
+      background: url(inovatech.png) no-repeat center center fixed;
+      background-size: cover;
+  }
+
+  .wrap{max-width:1100px;margin:28px auto;padding:18px;}
+  
+  /* ESTILO DE CARD UNIFICADO (do seu login) */
+  .card{
+      /* MODIFICADO: Fundo semitransparente para legibilidade */
+      background: rgba(10, 10, 10, 0.4); 
+      border: 2px solid rgba(255, 255, 255, .2);
+      border-radius: 10px;
+      padding: 16px; 
+      margin-bottom: 16px;
+      -webkit-box-shadow: 0px 10px 13px -7px #000000, 7px 3px 13px 7px rgba(255,255,255,0.33); 
+      box-shadow: 0px 10px 13px -7px #000000, 7px 3px 13px 7px rgba(255,255,255,0.33);
+      /* MODIFICADO: Blur aumentado */
+      backdrop-filter: blur(10px);
+  }
+  
+  h1, h3, h4 {margin:0;font-size:20px; color: var(--text);}
+  .row{display:flex;gap:12px;align-items:center}
+  
+  /* ESTILO DE BOTÃO UNIFICADO (do seu login) */
+  .btn{
+      background: #fafafa; /* Fundo branco */
+      color: #020602; /* Texto preto */
+      padding: 8px 10px; 
+      border-radius: 48px; /* Arredondado */
+      border: 0; 
+      cursor:pointer; 
+      font-weight: 500;
+  }
+  
+  .btn.ghost{
+      background:transparent;
+      color:var(--text);
+      border:1px solid rgba(255, 255, 255, .2);
+  }
+  
+  /* ESTILO DE INPUT UNIFICADO (do seu login) */
+  input,textarea,select{
+      width:100%;
+      padding: 8px 20px; /* Mais padding */
+      border-radius: 40px; /* Arredondado */
+      border: 2px solid rgba(255, 255, 255, .2);
+      background:transparent;
+      color:var(--text);
+      box-sizing:border-box;
+      height: 50px; /* Altura padrão */
+  }
+  textarea {
+      height: auto; /* Textarea pode crescer */
+      padding: 15px 20px;
+  }
+  
+  label{font-size:13px;color:var(--muted);display:block;margin-bottom:6px; font-weight: 500; padding-left: 10px;}
+  .grid{display:grid;gap:12px}
+  .cols-2{grid-template-columns:1fr 360px}
+  .small{font-size:13px;color:var(--muted)}
+  .list{max-height:360px;overflow:auto;padding:6px}
+  
+  .item-row{
+      display:flex;
+      gap:10px;
+      padding:10px;
+      border-radius:8px;
+      border:1px solid rgba(255, 255, 255, 0.1); /* Borda branca suave */
+      align-items:flex-start;
+      background:linear-gradient(180deg,transparent,rgba(255,255,255,0.01));
+  }
+  .thumb{width:72px;height:72px;object-fit:cover;border-radius:8px;background:#eef2f7;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+  .muted{color:var(--muted)}
+  
+  /* CHIPS DE STATUS (Mantidos coloridos) */
+  .chip{display:inline-block;padding:4px 8px;border-radius:999px;border:1px solid rgba(128,128,128,0.2);font-size:12px;background:transparent}
+  .chip.status-verde { background-color: var(--accent-green-bg); color: var(--accent-green); border-color: var(--accent-green); }
+  .chip.status-amarelo { background-color: var(--status-amarelo-bg); color: var(--status-amarelo); border-color: var(--status-amarelo); }
+  .chip.status-vermelho { background-color: var(--status-vermelho-bg); color: var(--status-vermelho); border-color: var(--status-vermelho); }
+  .chip[onclick] { cursor: pointer; }
+
+  .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .modal{position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(2,6,23,0.45);display:flex;align-items:center;justify-content:center;z-index:60; backdrop-filter: blur(4px);}
+  .modal .card{width:420px; padding: 30px 40px;}
+  .preview-list{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .preview-list img{width:78px;height:78px;object-fit:cover;border-radius:8px}
+  
+  .success-card{
+    border-left:4px solid var(--accent-green);
+    padding:10px;
+    margin-top:8px;
+    background:linear-gradient(90deg, var(--accent-green-bg), transparent);
+  }
+  
+  .btn, .card, input, textarea, select {
+    transition: all 0.2s ease-in-out;
+  }
+  
+  .btn:hover {
+    filter: brightness(1.2);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px var(--shadow-focus);
+  }
+  
+  .card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0px 10px 13px -7px #000000, 7px 3px 13px 7px rgba(255,255,255,0.4); /* Sombra mais forte no hover */
+  }
+
+  input:focus, textarea:focus, select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--shadow-focus);
+    outline: none;
+  }
+  
+  footer{font-size:12px;color:var(--muted);text-align:center;margin-top:12px}
+  @media (max-width:900px){ .cols-2{grid-template-columns:1fr} }
+
+  
+  /* --- ESTILOS DE LAYOUT (Login/Registro) --- */
+  
+  body.auth-active .wrap {
+      max-width: 100%;
+      padding: 0 5vw; /* Espaçamento lateral (5% da tela) */
+      margin: 0;
+      background: transparent;
+      box-shadow: none;
+  }
+  body.auth-active #authArea {
+      display: flex;
+      justify-content: flex-end; /* Alinha os cards à DIREITA */
+      align-items: center;
+      min-height: 90vh; /* Centraliza verticalmente */
+  }
+  
+  /* Esconde o topar e footer na tela de login */
+  body.auth-active .topbar,
+  body.auth-active footer {
+      display: none;
+  }
+  
+  /* Card de login e registro com largura fixa */
+  #loginCard, #regCard {
+      width: 428px;
+  }
+
+  /* Estilos específicos do form de login/registro */
+  .form-input-box {
+      margin: 30px 0;
+  }
+  .form-remember {
+      display: flex;
+      justify-content: space-between;
+      color: var(--text);
+  }
+  .form-remember label {
+      color: var(--text);
+      font-weight: 400;
+  }
+  .form-remember label input {
+      accent-color: var(--accent);
+      width: auto;
+      height: auto;
+      border: none;
+      padding: 0;
+  }
+  .form-remember label input:focus {
+      box-shadow: none;
+  }
+  .form-cadas {
+      font-size: 14px;
+      text-align: center;
+      font-weight: 500;
+      color: var(--text);
+      margin-top: 15px;
+  }
+  
+  /* Estiliza links de navegação do login/registro */
+  .form-cadas p, #goToLogin {
+      color: #fafafa;
+      cursor: pointer;
+      text-decoration: underline;
+  }
+  .form-cadas p:hover, #goToLogin:hover {
+      color: var(--accent);
+  }
+  /* --- FIM DOS NOVOS ESTILOS --- */
+
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap"> 
+  
+  <div class="card topbar">
+    <div>
+      <h1>InovaTech — Sistema de Achados e Perdidos</h1>
+      <div class="small">Protótipo local — dados salvos no navegador</div>
+    </div>
+    <div class="row">
+      <div id="userInfo" class="small muted" style="margin-left:12px"></div>
+      <button id="logoutBtn" class="btn btn-ghost" style="display:none">Sair</button>
+    </div>
+  </div>
+
+  <div id="authArea">
+    
+    <main class="card" id="loginCard">
+        <form id="loginForm" onsubmit="return false;">
+            <h1>login inovatech</h1>
+            
+            <div class="form-input-box">
+                <input id="loginCpf" placeholder="CPF (somente números)">
+            </div>
+
+             <div class="form-input-box">
+                <label id="pwdLabel" style="display:none">Senha (apenas admin)</label>
+                <input id="loginPwd" type="password" placeholder="senha" style="display:none">
+            </div>
+            
+            <div class="form-remember">
+                <label>
+                  <input type="checkbox">
+                   lembrar senha
+                </label>
+            </div>
+            
+            <button type="submit" class="btn" id="loginBtn" style="width: 100%; height: 50px;"> login</button>
+            
+            <div class="form-cadas">
+                <p id="goToReg">cadastrar</p>
+            </div>
+        </form>
+    </main>
+    <div class="card" id="regCard" style="display:none;">
+      <h3>Registrar (portaria)</h3>
+      <form id="regForm" onsubmit="return false;">
+        <div class="form-input-box">
+          <label>CPF</label>
+          <input id="regCpf" placeholder="somente números" />
+        </div>
+        <div class="form-input-box">
+          <label>Nome completo</label>
+          <input id="regName" />
+        </div>
+        <div class="form-input-box">
+          <label>E-mail</label>
+          <input id="regEmail" placeholder="email para contato" />
+        </div>
+        <div class="form-input-box">
+          <label>Tipo</label>
+          <select id="regRole">
+            <option value="visitor">Visitante</option>
+            <option value="employee">Funcionário</option>
+          </select>
+        </div>
+        <button id="regBtn" class="btn" style="width: 100%; height: 50px;">Registrar</button>
+      </form>
+      <div style="margin-top:12px; text-align:center;">
+        <a href="#" id="goToLogin">Voltar para Login</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="appArea" style="display:none">
+    <div class="grid cols-2">
+      <div>
+        
+        <div class="card">
+          <h3>Itens em armazenamento</h3>
+          <div id="itemsList" class="list"></div>
+        </div>
+
+        <div class="card">
+          <h3>Abrir Chamado (perda)</h3>
+          <form id="ticketForm" onsubmit="return false;">
+            <div class="form-input-box">
+              <label>Título</label>
+              <input id="ticketTitle" placeholder="ex: perdi um celular" />
+            </div>
+            <div class="form-input-box">
+              <label>Descrição</label>
+              <textarea id="ticketDesc" rows="3"></textarea>
+            </div>
+            
+            <div>
+              <label>Fotos (até 3)</label>
+              <input id="ticketPhotos" type="file" accept="image/*" multiple />
+            </div>
+
+            <div id="ticketPreview" class="preview-list"></div>
+            <div style="margin-top:15px"><button id="createTicketBtn" class="btn" style="width: 100%; height: 50px;">Abrir ticket</button></div>
+          </form>
+        </div>
+
+      </div>
+
+      <aside>
+        
+        <div class="card">
+          <div class="row" style="justify-content:space-between">
+            <div>
+              <div id="helloTxt" style="font-weight:600">Olá</div>
+              <div id="roleTxt" class="small muted">role</div>
+            </div>
+            <div class="row">
+              <button id="addItemBtn" class="btn" style="display:none; height: auto;">Adicionar item</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h4>Painel rápido</h4>
+          <div id="panelInfo" class="small muted"></div>
+        </div>
+
+        <div class="card">
+          <h4>Chamados</h4>
+          <div id="myTickets" class="list"></div>
+        </div>
+
+        <div class="card">
+          <h4>Registro diário</h4>
+          <form id="recordForm" onsubmit="return false;">
+            <div class="form-input-box">
+              <label>Itens que trouxe (ex: chave, celular)</label>
+              <input id="recordItems" placeholder="separe por vírgula" />
+            </div>
+            <button id="createRecordBtn" class="btn" style="width: 100%; height: 50px;">Registrar entrada</button>
+          </form>
+          <div id="recordsList" class="small muted" style="margin-top:8px"></div>
+        </div>
+
+      </aside>
+    </div>
+  </div>
+
+  <footer class="small muted">Arquivo local — dados no navegador.</footer>
+</div>
+
+<div id="successModal" class="modal" style="display:none">
+  <div class="card">
+    <h3>✅ Item cadastrado com sucesso!</h3>
+    <div id="successCardArea"></div>
+    <div style="margin-top:12px;text-align:right"><button id="successClose" class="btn" style="height: auto;">Fechar</button></div>
+  </div>
+</div>
+
+<div id="addItemModal" class="modal" style="display:none">
+  <div class="card">
+    <h3>Adicionar novo item encontrado</h3>
+    <form id="addItemForm" onsubmit="return false;">
+      
+      <div class="grid" style="grid-template-columns:1.5fr 1fr 1fr; gap: 12px;">
+        <div>
+          <label>Título (obrigatório)</label>
+          <input id="itemTitle" />
+        </div>
+        <div>
+          <label>Tipo</label>
+          <input id="itemType" />
+        </div>
+        <div>
+          <label>Status</label>
+          <select id="itemStatus">
+            <option value="verde" selected>Verde (Encontrado)</option>
+            <option value="amarelo">Amarelo (Em procura)</option>
+            <option value="vermelho">Vermelho (Não encontrado)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-input-box">
+        <label>Local onde foi encontrado</label>
+        <input id="itemLocation" placeholder="ex: Portaria A, Refeitório" />
+      </div>
+      
+      <div class="grid" style="grid-template-columns:1fr 1fr; gap: 12px; margin-top:8px">
+        <div>
+          <label>Data</label>
+          <input id="itemDate" type="date" />
+        </div>
+        <div>
+          <label>Hora</label>
+          <input id="itemTime" type="time" />
+        </div>
+      </div>
+
+      <div class="form-input-box">
+        <label>Descrição</label>
+        <textarea id="itemDesc" rows="3"></textarea>
+      </div>
+
+      <div>
+        <label>Fotos (até 3)</label>
+        <input id="itemPhotos" type="file" accept="image/*" multiple />
+      </div>
+
+      <div style="margin-top:12px;text-align:right;display:flex;gap:8px;justify-content:flex-end">
+        <button id="cancelItemBtn" class="btn btn-ghost" style="height: auto;">Cancelar</button>
+        <button id="saveItemBtn" class="btn" style="height: auto;">Salvar Item</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+// --- Script principal (lógica de tema REMOVIDA) ---
+const DB_KEY = 'inovatech_db_v3';
+function loadDB(){
+  const raw = localStorage.getItem(DB_KEY);
+  if(!raw) return { users:[], items:[], tickets:[], records:[] };
+  try { return JSON.parse(raw); } catch(e){ console.error('db parse', e); return { users:[], items:[], tickets:[], records:[] }; }
+}
+function saveDB(db){ localStorage.setItem(DB_KEY, JSON.stringify(db)); }
+
+function normalizeCpf(cpf){ return (cpf||'').replace(/\D/g,''); }
+function uid(){ if(window.crypto && crypto.randomUUID) return crypto.randomUUID(); return 'id-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+function nowISO(){ return new Date().toISOString(); }
+function formatDate(iso){ const d=new Date(iso); return d.toLocaleString('pt-BR', {dateStyle:'short', timeStyle:'short'}); }
+async function fileToDataURL(file){ return new Promise((res,rej)=>{ const fr=new FileReader(); fr.onload=()=>res(fr.result); fr.onerror=rej; fr.readAsDataURL(file); }); }
+
+
+// --- MODIFICADO: Função 'seed' com dados de exemplo ---
+(function seed(){
+  const db = loadDB();
+  // Verificamos se o admin já existe. Se não, é um DB "virgem".
+  if(!db.users.find(u=>u.cpf==='00000000000')){
+    
+    // 1. Criar Admin (código original)
+    db.users.push({ id: uid(), cpf:'00000000000', name:'Administrator', email:'admin@inovatech.local', role:'admin', createdAt: nowISO() });
+    
+    // 2. Criar Usuários (Funcionário e Visitante)
+    const func_cpf = '11111111111'; // Carla
+    const visi_cpf = '22222222222'; // Bruno
+    const juli_cpf = '33333333333'; // Juliana (NOVO)
+    const rica_cpf = '44444444444'; // Ricardo (NOVO)
+    
+    db.users.push({ id: uid(), cpf: func_cpf, name:'Carla Silva', email:'carla.silva@empresa.com', role:'employee', createdAt: nowISO() });
+    db.users.push({ id: uid(), cpf: visi_cpf, name:'Bruno Mendes', email:'bruno.m@visitante.com', role:'visitor', createdAt: nowISO() });
+    db.users.push({ id: uid(), cpf: juli_cpf, name:'Juliana Paiva', email:'juliana.paiva@empresa.com', role:'employee', createdAt: nowISO() });
+    db.users.push({ id: uid(), cpf: rica_cpf, name:'Ricardo Lima', email:'rlima@visitante.com', role:'visitor', createdAt: nowISO() });
+
+
+    // 3. Criar Itens (Achados pelo Admin)
+    db.items = [
+      {
+        id: uid(),
+        title: "Garrafa de Água Preta (Térmica)",
+        type: "Garrafa",
+        description: "Garrafa preta com adesivo da 'Star Wars'. Encontrada cheia.",
+        locationFound: "Refeitório, Mesa 5",
+        foundDate: new Date('2025-10-30T09:15:00').toISOString(), // Data passada
+        photos: ["https://via.placeholder.com/150/000000/FFFFFF?text=Garrafa"],
+        status: "verde", // Encontrado
+        createdBy: '00000000000',
+        createdAt: new Date('2025-10-30T09:16:00').toISOString()
+      },
+      {
+        id: uid(),
+        title: "Crachá de Funcionário (Juliana Paiva)",
+        type: "Documento",
+        description: "Crachá em nome de 'Juliana Paiva', departamento de TI. Encontrado perto do elevador.",
+        locationFound: "Elevador Social, Bloco B",
+        foundDate: new Date('2025-10-29T14:30:00').toISOString(),
+        photos: ["https://via.placeholder.com/150/EEEEEE/000000?text=Crachá"],
+        status: "amarelo", // Em procura (pelo dono)
+        createdBy: '00000000000',
+        createdAt: new Date('2025-10-29T14:31:00').toISOString()
+      },
+      { // NOVO ITEM
+        id: uid(),
+        title: "Mochila Cinza (Jansport)",
+        type: "Mochila",
+        description: "Mochila com um caderno dentro, sem identificação.",
+        locationFound: "Auditório",
+        foundDate: new Date('2025-10-31T11:00:00').toISOString(),
+        photos: ["https://via.placeholder.com/150/808080/FFFFFF?text=Mochila"],
+        status: "verde", 
+        createdBy: '00000000000',
+        createdAt: new Date('2025-10-31T11:01:00').toISOString()
+      },
+      { // NOVO ITEM
+        id: uid(),
+        title: "Molho de Chaves (Chaveiro de carro)",
+        type: "Chaves",
+        description: "Molho com 3 chaves e um chaveiro da Volkswagen.",
+        locationFound: "Estacionamento G1",
+        foundDate: new Date('2025-10-31T15:15:00').toISOString(),
+        photos: ["https://via.placeholder.com/150/C0C0C0/000000?text=Chaves"],
+        status: "amarelo", 
+        createdBy: '00000000000',
+        createdAt: new Date('2025-10-31T15:16:00').toISOString()
+      }
+    ];
+    
+    // 4. Criar Tickets (Abertos pelos usuários)
+    db.tickets = [
+      { // TICKET 1 (EXEMPLO RESPONDIDO)
+        id: 'TCK-20251031-1001', 
+        cpf: visi_cpf, 
+        name: 'Bruno Mendes', 
+        email: 'bruno.m@visitante.com', 
+        title: 'Esqueci um guarda-chuva azul', 
+        description: 'Guarda-chuva grande, azul marinho, com cabo de madeira. Estava na recepção.', 
+        photos: ["https://via.placeholder.com/150/00008B/FFFFFF?text=Guarda-Chuva"], 
+        status: 'verde', // Admin já respondeu e marcou como 'verde'
+        response: { 
+          responderCpf: '00000000000', 
+          text: 'Olá Bruno, encontramos! Está na portaria A, só retirar. Por favor, traga um documento.', 
+          respondedAt: new Date('2025-10-31T10:00:00').toISOString() 
+        }, 
+        createdAt: new Date('2025-10-31T09:30:00').toISOString()
+      },
+      { // TICKET 2 (EXEMPLO ABERTO - SEM RESPOSTA)
+        id: 'TCK-20251030-1002', 
+        cpf: func_cpf, 
+        name: 'Carla Silva', 
+        email: 'carla.silva@empresa.com', 
+        title: 'Perdi meu fone de ouvido sem fio (case)', 
+        description: 'É um fone branco, da marca "SoundWave". Perdi provavelmente na academia do prédio ou no vestiário.', 
+        photos: ["https://via.placeholder.com/150/FFFFFF/000000?text=Fone"], 
+        status: 'vermelho', // Admin (ainda) não encontrou
+        response: null, // Sem resposta
+        createdAt: new Date('2025-10-30T18:00:00').toISOString()
+      },
+      { // TICKET 3 (NOVO - ABERTO, CENÁRIO PERFEITO)
+        id: 'TCK-20251029-1003', 
+        cpf: juli_cpf, 
+        name: 'Juliana Paiva', 
+        email: 'juliana.paiva@empresa.com', 
+        title: 'Perdi meu crachá!', 
+        description: 'Não encontro meu crachá em lugar nenhum, acho que foi perto do Bloco B.', 
+        photos: [], 
+        status: 'amarelo', // Item está "em procura"
+        response: null, // Sem resposta
+        createdAt: new Date('2025-10-29T17:00:00').toISOString()
+      },
+      { // TICKET 4 (NOVO - ABERTO)
+        id: 'TCK-20251031-1004', 
+        cpf: rica_cpf, 
+        name: 'Ricardo Lima', 
+        email: 'rlima@visitante.com', 
+        title: 'Óculos de grau armação preta', 
+        description: 'Perdi meus óculos, acho que foi no auditório durante a palestra da manhã.', 
+        photos: ["https://via.placeholder.com/150/222222/FFFFFF?text=Óculos"], 
+        status: 'vermelho', 
+        response: null, // Sem resposta
+        createdAt: new Date('2025-10-31T14:00:00').toISOString()
+      }
+    ];
+    
+    // 5. Criar Registros Diários
+     db.records = [
+       { id: uid(), cpf: func_cpf, name: 'Carla Silva', items: ['notebook', 'crachá', 'fone'], createdAt: new Date('2025-10-30T08:00:00').toISOString() },
+       { id: uid(), cpf: visi_cpf, name: 'Bruno Mendes', items: ['pasta', 'celular'], createdAt: new Date('2025-10-31T09:29:00').toISOString() },
+       { id: uid(), cpf: juli_cpf, name: 'Juliana Paiva', items: ['notebook', 'garrafa'], createdAt: new Date('2025-10-29T08:30:00').toISOString() },
+       { id: uid(), cpf: rica_cpf, name: 'Ricardo Lima', items: ['tablet'], createdAt: new Date('2025-10-31T08:50:00').toISOString() }
+     ];
+
+    
+    // Salvar tudo no DB
+    saveDB(db);
+    console.log('Banco de dados populado com dados de exemplo (V2)!');
+  }
+})();
+// --- FIM DA MODIFICAÇÃO 'seed' ---
+
+
+// --- Seletores de DOM (com adições) ---
+const authArea = document.getElementById('authArea');
+const appArea = document.getElementById('appArea');
+const loginCpf = document.getElementById('loginCpf');
+const loginPwd = document.getElementById('loginPwd');
+const pwdLabel = document.getElementById('pwdLabel');
+const loginBtn = document.getElementById('loginBtn');
+const regCpf = document.getElementById('regCpf');
+const regName = document.getElementById('regName');
+const regEmail = document.getElementById('regEmail');
+const regRole = document.getElementById('regRole');
+const regBtn = document.getElementById('regBtn');
+const logoutBtn = document.getElementById('logoutBtn');
+const userInfo = document.getElementById('userInfo');
+const helloTxt = document.getElementById('helloTxt');
+const roleTxt = document.getElementById('roleTxt');
+const addItemBtn = document.getElementById('addItemBtn');
+const itemsList = document.getElementById('itemsList');
+const panelInfo = document.getElementById('panelInfo');
+const ticketTitle = document.getElementById('ticketTitle');
+const ticketDesc = document.getElementById('ticketDesc');
+const ticketPhotos = document.getElementById('ticketPhotos');
+const ticketPreview = document.getElementById('ticketPreview');
+const createTicketBtn = document.getElementById('createTicketBtn');
+const myTickets = document.getElementById('myTickets');
+const recordItems = document.getElementById('recordItems');
+const createRecordBtn = document.getElementById('createRecordBtn');
+const recordsList = document.getElementById('recordsList');
+const successModal = document.getElementById('successModal');
+const successCardArea = document.getElementById('successCardArea');
+const successClose = document.getElementById('successClose');
+const addItemModal = document.getElementById('addItemModal');
+const saveItemBtn = document.getElementById('saveItemBtn');
+const cancelItemBtn = document.getElementById('cancelItemBtn');
+const itemPhotosInput = document.getElementById('itemPhotos');
+
+// Seletores para troca de card
+const loginCard = document.getElementById('loginCard');
+const regCard = document.getElementById('regCard');
+const goToReg = document.getElementById('goToReg');
+const goToLogin = document.getElementById('goToLogin');
+
+
+let currentUser = null;
+
+const STATUS_CYCLE = { 'vermelho': 'amarelo', 'amarelo': 'verde', 'verde': 'vermelho' };
+function getStatusDisplay(statusKey){
+  if(statusKey==='verde') return 'Encontrado';
+  if(statusKey==='amarelo') return 'Em procura';
+  if(statusKey==='vermelho') return 'Não encontrado';
+  return statusKey;
+}
+
+/* --- FUNÇÕES DE NAVEGAÇÃO MODIFICADAS --- */
+
+function showApp(){ 
+  document.body.classList.remove('auth-active'); 
+  authArea.style.display='none'; 
+  appArea.style.display='block'; 
+  renderPanel(); 
+}
+function showAuth(){ 
+  document.body.classList.add('auth-active'); 
+  authArea.style.display='flex'; 
+  appArea.style.display='none'; 
+  userInfo.textContent=''; 
+  logoutBtn.style.display='none'; 
+  showLoginCard(); 
+}
+
+// Funções para trocar entre login e registro
+function showLoginCard() {
+  regCard.style.display = 'none';
+  loginCard.style.display = 'block';
+}
+function showRegCard() {
+  loginCard.style.display = 'none';
+  regCard.style.display = 'block';
+}
+
+// Event Listeners para os links
+goToReg.addEventListener('click', showRegCard);
+goToLogin.addEventListener('click', (e) => {
+  e.preventDefault(); 
+  showLoginCard();
+});
+
+/* --- FIM DAS MODIFICAÇÕES DE NAVEGAÇÃO --- */
+
+
+function renderPanel(){
+  if(!currentUser) return;
+  userInfo.textContent = `${currentUser.name} (${currentUser.role})`;
+  logoutBtn.style.display='inline-block';
+  helloTxt.textContent = `Olá, ${currentUser.name}`;
+  roleTxt.textContent = `${currentUser.role}`;
+  addItemBtn.style.display = (currentUser.role==='admin') ? 'inline-block' : 'none';
+  panelInfo.innerHTML = `CPF: <strong>${currentUser.cpf}</strong><br/>E-mail: <strong>${currentUser.email||'—'}</strong>`;
+  renderItems();
+  renderTickets();
+  renderRecords();
+}
+
+function renderItems(){
+  const db = loadDB();
+  itemsList.innerHTML = '';
+  if(!db.items || db.items.length===0){ itemsList.innerHTML = '<div class="muted small">Nenhum item armazenado.</div>'; return; }
+  // Ordenar por data de criação, mais recente primeiro
+  const sortedItems = db.items.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  
+  sortedItems.forEach(it=>{
+    const div = document.createElement('div'); div.className='item-row';
+    const thumb = document.createElement('div'); thumb.className='thumb';
+    if(it.photos && it.photos[0]){ const img=document.createElement('img'); img.src=it.photos[0]; img.style.width='72px'; img.style.height='72px'; img.style.objectFit='cover'; img.style.borderRadius='8px'; thumb.innerHTML=''; thumb.appendChild(img);} else { thumb.textContent='Sem foto'; thumb.style.fontSize='12px'; thumb.style.textAlign='center';}
+    const info = document.createElement('div'); info.style.flex='1';
+    
+    const itemType = it.type ? ` <span class="chip">${it.type}</span>` : '';
+    const statusKey = it.status || 'verde';
+    const statusText = getStatusDisplay(statusKey);
+    const statusChip = `<span id="i-status-${it.id}" class="chip status-${statusKey}" ${currentUser.role==='admin' ? `onclick="cycleItemStatus('${it.id}')"` : ''}>${statusText}</span>`;
+    
+    info.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><div><strong>${it.title}</strong>${statusChip}${itemType}<div class="small muted">ID: ${it.id.substring(0, 8)}</div></div><div class="small muted">${formatDate(it.createdAt)}</div></div><p class="small" style="margin-top:6px">${it.description||''}</p><div class="small muted" style="margin-top:6px">📍 ${it.locationFound||'—'} • 📅 ${formatDate(it.foundDate)}</div>`;
+    div.appendChild(thumb); div.appendChild(info);
+    itemsList.appendChild(div);
+  });
+}
+
+function renderTickets(){
+  const db = loadDB();
+  myTickets.innerHTML = '';
+  if(!currentUser) return;
+  let list = [];
+  if(currentUser.role==='admin') {
+    list = db.tickets || [];
+  } else {
+    list = (db.tickets||[]).filter(t => t.cpf === currentUser.cpf);
+  }
+  
+  // Ordenar por data de criação, mais recente primeiro
+  const sortedList = list.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  
+  if(sortedList.length===0){ myTickets.innerHTML = '<div class="muted small">Nenhum ticket.</div>'; return; }
+  
+  sortedList.forEach(t=>{
+    const cont = document.createElement('div'); cont.style.marginBottom='8px'; cont.style.border='1px solid rgba(128,128,128,0.1)'; cont.style.padding='8px'; cont.style.borderRadius='8px';
+    
+    const statusKey = t.status || 'vermelho';
+    const statusText = getStatusDisplay(statusKey);
+    const statusChip = `<span id="t-status-${t.id}" class="chip status-${statusKey}" ${currentUser.role==='admin' ? `onclick="cycleTicketStatus('${t.id}')"` : ''}>${statusText}</span>`;
+    
+    // Mostra quem abriu (útil para admin)
+    const author = (currentUser.role === 'admin') ? `<span class="small muted">(por ${t.name})</span>` : '';
+    
+    cont.innerHTML = `<div><strong>${t.title}</strong> ${statusChip} ${author}</div><div class="small muted">ID: ${t.id} • ${formatDate(t.createdAt)}</div><div class="small" style="margin-top:6px">${t.description||''}</div>`;
+    if(t.photos && t.photos.length){
+      const pdiv=document.createElement('div'); pdiv.className='preview-list';
+      t.photos.forEach(p=>{
+        const img=document.createElement('img'); img.src=p; pdiv.appendChild(img);
+      });
+      cont.appendChild(pdiv);
+    }
+    if(t.response){ 
+      const r = document.createElement('div'); 
+      r.className='small success-card'; // Reutilizando a classe
+      r.style.padding='8px'; r.style.marginTop='8px';
+      r.innerHTML = `<strong>Resposta do Admin:</strong> ${t.response.text} <div class="small muted" style="margin-top:4px">${formatDate(t.response.respondedAt)}</div>`; 
+      cont.appendChild(r); 
+    }
+    if(currentUser.role==='admin' && !t.response){
+      const btn = document.createElement('button'); btn.textContent='Responder'; btn.className='btn'; btn.style.marginTop='8px'; btn.style.height='auto'; btn.style.padding='6px 10px';
+      btn.onclick = ()=>{ respondTicketUI(t.id); };
+      cont.appendChild(btn);
+    }
+    myTickets.appendChild(cont);
+  });
+}
+
+function renderRecords(){
+  const db = loadDB();
+  recordsList.innerHTML = '';
+  if(!currentUser) return;
+  let mine = [];
+  if(currentUser.role === 'admin') {
+    mine = (db.records||[]); // Admin vê todos
+  } else {
+    mine = (db.records||[]).filter(r => r.cpf === currentUser.cpf); // Usuário vê só os seus
+  }
+  
+  const sortedMine = mine.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  
+  if(sortedMine.length===0){ recordsList.innerHTML = '<div class="small muted">Nenhum registro.</div>'; return; }
+  
+  sortedMine.slice(0,8).forEach(r=>{
+    const d = document.createElement('div'); d.className='small muted'; d.style.marginBottom='6px';
+    const author = (currentUser.role === 'admin') ? `<strong>${r.name}:</strong> ` : '';
+    d.innerHTML = `${formatDate(r.createdAt)} — ${author}${r.items.join(', ') || '(sem itens)'}`;
+    recordsList.appendChild(d);
+  });
+}
+
+// Lógica de login (sem alterações)
+loginCpf.addEventListener('input', ()=>{
+  const cpf = normalizeCpf(loginCpf.value||'');
+  if(cpf === '00000000000'){ pwdLabel.style.display='block'; loginPwd.style.display='block'; }
+  else { pwdLabel.style.display='none'; loginPwd.style.display='none'; loginPwd.value=''; }
+});
+
+loginBtn.addEventListener('click', ()=>{
+  const cpf = normalizeCpf(loginCpf.value||'');
+  if(cpf.length!==11 && cpf.length > 0){ alert('CPF inválido (11 dígitos)'); return; }
+  const db = loadDB();
+  const user = db.users.find(u=>u.cpf===cpf);
+  if(!user){ alert('Usuário não encontrado. Registre-se na portaria.'); return; }
+  if(cpf === '00000000000'){
+    const pw = loginPwd.value || '';
+    if(pw !== 'admin123'){ alert('Senha do admin incorreta'); return; }
+  }
+  currentUser = user;
+  loginCpf.value=''; loginPwd.value='';
+  showApp();
+});
+
+// Lógica de registro (sem alterações)
+regBtn.addEventListener('click', ()=>{
+  const cpf = normalizeCpf(regCpf.value||'');
+  const name = (regName.value||'').trim();
+  const email = (regEmail.value||'').trim();
+  const role = regRole.value;
+  if(cpf.length!==11){ alert('CPF inválido (11 dígitos)'); return; }
+  if(!name){ alert('Nome obrigatório'); return; }
+  if(!email || !validateEmail(email)){ alert('E-mail válido obrigatório'); return; }
+  const db = loadDB();
+  if(db.users.find(u=>u.cpf===cpf)){ alert('CPF já registrado'); return; }
+  const u = { id: uid(), cpf, name, email, role, createdAt: nowISO() };
+  db.users.push(u); saveDB(db);
+  regCpf.value=''; regName.value=''; regEmail.value='';
+  alert('Registrado com sucesso! Faça login.');
+  showLoginCard(); 
+});
+
+document.getElementById('logoutBtn').addEventListener('click', ()=>{ currentUser=null; showAuth(); });
+
+function validateEmail(e){ const re=/^[^@\s]+@[^@\s]+\.[^@\s]+$/; return re.test(e); }
+
+// Lógica de tickets (sem alterações)
+ticketPhotos.addEventListener('change', (e)=>{
+  ticketPreview.innerHTML='';
+  const files = Array.from(e.target.files||[]);
+  files.slice(0,3).forEach(f=>{
+    const url = URL.createObjectURL(f);
+    const img = document.createElement('img'); img.src=url; ticketPreview.appendChild(img);
+  });
+});
+
+createTicketBtn.addEventListener('click', async ()=>{
+  if(!currentUser){ alert('Faça login para criar ticket'); return; }
+  const title = (ticketTitle.value||'').trim();
+  if(!title){ alert('Título obrigatório'); return; }
+  const files = Array.from(ticketPhotos.files||[]);
+  const photos = [];
+  for(let i=0;i<Math.min(files.length,3);i++){ photos.push(await fileToDataURL(files[i])); }
+  const db = loadDB();
+  const ticket = { 
+    id: 'TCK-'+(new Date().toISOString().slice(0,10).replace(/-/g,''))+'-'+Math.floor(Math.random()*9000+1000), 
+    cpf: currentUser.cpf, 
+    name: currentUser.name, 
+    email: currentUser.email|| (currentUser.cpf+'@no-reply.local'), 
+    title, 
+    description: ticketDesc.value||'', 
+    photos, 
+    status: 'vermelho', 
+    response:null, 
+    createdAt: nowISO() 
+  };
+  db.tickets = db.tickets || []; db.tickets.unshift(ticket); saveDB(db);
+  ticketTitle.value=''; ticketDesc.value=''; ticketPhotos.value=''; ticketPreview.innerHTML='';
+  alert('Ticket criado com sucesso. O administrador irá responder.');
+  renderTickets();
+});
+
+// Lógica de registro diário (sem alterações)
+createRecordBtn.addEventListener('click', ()=>{
+  if(!currentUser){ alert('Faça login para registrar'); return; }
+  const items = (recordItems.value||'').split(',').map(s=>s.trim()).filter(Boolean);
+  const db = loadDB();
+  const rec = { id: uid(), cpf: currentUser.cpf, name: currentUser.name, items, createdAt: nowISO() };
+  db.records = db.records || []; db.records.unshift(rec); saveDB(db);
+  recordItems.value=''; alert('Registro diário criado'); renderRecords();
+});
+
+// Lógica de adicionar item (sem alterações)
+addItemBtn.addEventListener('click', ()=>{
+  if(!currentUser || currentUser.role!=='admin'){ alert('Apenas admin pode adicionar itens'); return; }
+  openAddItemDialog();
+});
+
+async function openAddItemDialog(){
+  addItemModal.style.display = 'flex';
+  resetAddItemForm();
+}
+
+async function handleAddItemSubmit() {
+  const title = document.getElementById('itemTitle').value.trim();
+  const type = document.getElementById('itemType').value.trim();
+  const locationFound = document.getElementById('itemLocation').value.trim();
+  const date = document.getElementById('itemDate').value;
+  const time = document.getElementById('itemTime').value;
+  const description = document.getElementById('itemDesc').value.trim();
+  const status = document.getElementById('itemStatus').value || 'verde';
+  const files = Array.from(itemPhotosInput.files || []);
+
+  if (!title) {
+    alert('O campo "Título do item" é obrigatório.');
+    return;
+  }
+
+  let foundDateISO = nowISO();
+  if (date && time) {
+    foundDateISO = new Date(`${date}T${time}:00`).toISOString();
+  } else if (date) {
+    foundDateISO = new Date(`${date}T00:00:00`).toISOString();
+  }
+  
+  const photos = [];
+  for (let i = 0; i < Math.min(files.length, 3); i++) {
+    photos.push(await fileToDataURL(files[i]));
+  }
+
+  const item = {
+    id: uid(),
+    title: title,
+    type: type,
+    description: description,
+    locationFound: locationFound,
+    foundDate: foundDateISO,
+    photos: photos,
+    status: status,
+    createdBy: currentUser.cpf,
+    createdAt: nowISO()
+  };
+
+  const db = loadDB();
+  db.items = db.items || [];
+  db.items.unshift(item);
+  saveDB(db);
+
+  renderItems();
+  addItemModal.style.display = 'none';
+  showSuccessCard(item);
+  
+  console.log('Item adicionado por admin:', item);
+}
+
+function resetAddItemForm() {
+  document.getElementById('itemTitle').value = '';
+  document.getElementById('itemType').value = '';
+  document.getElementById('itemLocation').value = '';
+  document.getElementById('itemDate').value = '';
+  document.getElementById('itemTime').value = '';
+  document.getElementById('itemDesc').value = '';
+  document.getElementById('itemStatus').value = 'verde';
+  itemPhotosInput.value = '';
+}
+
+saveItemBtn.addEventListener('click', handleAddItemSubmit);
+cancelItemBtn.addEventListener('click', () => {
+  addItemModal.style.display = 'none';
+});
+
+function showSuccessCard(item){
+  successCardArea.innerHTML = '';
+  const d = document.createElement('div'); d.className='success-card';
+  const itemType = item.type ? ` • ${item.type}` : '';
+  const statusText = getStatusDisplay(item.status || 'verde');
+  d.innerHTML = `<div><strong>${item.title}</strong> <span class="chip status-${item.status || 'verde'}">${statusText}</span></div><div class="small muted">ID: ${item.id.substring(0,8)}</div><div style="margin-top:8px">📍 ${item.locationFound || '—'} • 📅 ${formatDate(item.foundDate || item.createdAt)}${itemType}</div>`;
+  if(item.photos && item.photos.length){
+    const p = document.createElement('div'); p.className='preview-list';
+    item.photos.forEach(src=>{ const img=document.createElement('img'); img.src=src; p.appendChild(img); });
+    d.appendChild(p);
+  }
+  successCardArea.appendChild(d);
+  successModal.style.display='flex';
+}
+successClose.addEventListener('click', ()=> successModal.style.display='none');
+
+// Lógica de status (sem alterações)
+function cycleItemStatus(itemId){
+  if(!currentUser || currentUser.role!=='admin') return;
+  const db = loadDB();
+  const item = db.items.find(i => i.id === itemId);
+  if(!item) return;
+  
+  const oldStatus = item.status || 'verde';
+  const newStatus = STATUS_CYCLE[oldStatus] || 'vermelho';
+  item.status = newStatus;
+  saveDB(db);
+  
+  const chip = document.getElementById(`i-status-${itemId}`);
+  chip.className = `chip status-${newStatus}`;
+  chip.textContent = getStatusDisplay(newStatus);
+  if(currentUser.role==='admin') chip.setAttribute('onclick', `cycleItemStatus('${itemId}')`);
+}
+
+function cycleTicketStatus(ticketId){
+  if(!currentUser || currentUser.role!=='admin') return;
+  const db = loadDB();
+  const ticket = db.tickets.find(t => t.id === ticketId);
+  if(!ticket) return;
+  
+  const oldStatus = ticket.status || 'vermelho';
+  const newStatus = STATUS_CYCLE[oldStatus] || 'vermelho';
+  ticket.status = newStatus;
+  saveDB(db);
+  
+  const chip = document.getElementById(`t-status-${ticketId}`);
+  chip.className = `chip status-${newStatus}`;
+  chip.textContent = getStatusDisplay(newStatus);
+  if(currentUser.role==='admin') chip.setAttribute('onclick', `cycleTicketStatus('${ticketId}')`);
+}
+
+function respondTicketUI(ticketId){
+  if(!currentUser || currentUser.role!=='admin'){ alert('Apenas admin pode responder'); return; }
+  const resp = prompt('Resposta ao usuário (será registrada e "enviada" por email simulada):');
+  if(resp===null || resp.trim() === '') return; // Não faz nada se cancelar ou enviar vazio
+  respondTicket(ticketId, resp);
+}
+function respondTicket(ticketId, responseText){
+  const db = loadDB();
+  const idx = (db.tickets||[]).findIndex(t=>t.id===ticketId);
+  if(idx===-1){ alert('Ticket não encontrado'); return; }
+  db.tickets[idx].response = { responderCpf: currentUser.cpf, text: responseText, respondedAt: nowISO() };
+  db.tickets[idx].status = 'verde'; // Muda status para verde ao responder
+  saveDB(db);
+  
+  console.log('--- Simulated Email (real SMTP not used) ---');
+  console.log('To:', db.tickets[idx].email);
+  console.log('Subject: InovaTech — Atualização do Ticket ' + db.tickets[idx].id);
+  console.log('Message:', responseText);
+  console.log('-------------------------------------------');
+  alert('Resposta registrada e e-mail simulado enviado (veja console)');
+  renderTickets();
+}
+
+// Inicia na tela de autenticação
+showAuth();
+
+window.__inovadb = { load: loadDB, save: saveDB, uid, nowISO };
+
+</script>
+</body>
+</html>
